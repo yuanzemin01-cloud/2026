@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mybatisplusdemo.mapper.UserMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.example.mybatisplusdemo.model.domain.User">
+        <id column="id" property="id" />
+        <result column="login_name" property="loginName" />
+        <result column="password" property="password" />
+        <result column="last_login_time" property="lastLoginTime" />
+        <result column="remark" property="remark" />
+        <result column="is_deleted" property="deleted" />
+        <result column="gmt_created" property="gmtCreated" />
+        <result column="gmt_modified" property="gmtModified" />
+    </resultMap>
+
+    <!-- 自定义SQL 1：按用户名模糊查询 -->
+    <select id="selectByLoginName" resultMap="BaseResultMap">
+        SELECT * FROM user WHERE login_name LIKE CONCAT('%', #{loginName}, '%')
+    </select>
+
+    <!-- 自定义SQL 2：按ID批量查询 -->
+    <select id="selectByIds" resultMap="BaseResultMap">
+        SELECT * FROM user WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <!-- 自定义SQL 3：根据ID更新备注 -->
+    <update id="updateRemarkById">
+        UPDATE user SET remark = #{remark} WHERE id = #{id}
+    </update>
+
+    <!-- 自定义SQL 4：自定义分页查询（按用户名关键字分页） -->
+    <select id="selectPageByCondition" resultMap="BaseResultMap">
+        SELECT * FROM user
+        <where>
+            <if test="loginName != null and loginName != ''">
+                AND login_name LIKE CONCAT('%', #{loginName}, '%')
+            </if>
+        </where>
+        ORDER BY id DESC
+    </select>
+
+    <!-- ==================== 关联查询 ==================== -->
+
+    <!-- 1对1 resultMap：用户 + 用户详情 -->
+    <resultMap id="UserWithInfoMap" type="com.example.mybatisplusdemo.model.domain.User">
+        <id column="id" property="id" />
+        <result column="login_name" property="loginName" />
+        <result column="password" property="password" />
+        <result column="last_login_time" property="lastLoginTime" />
+        <result column="remark" property="remark" />
+        <result column="is_deleted" property="deleted" />
+        <result column="gmt_created" property="gmtCreated" />
+        <result column="gmt_modified" property="gmtModified" />
+        <!-- 1对1关联 association -->
+        <association property="userInfo" javaType="com.example.mybatisplusdemo.model.domain.UserInfo">
+            <id column="info_id" property="id" />
+            <result column="info_user_id" property="userId" />
+            <result column="phone" property="phone" />
+            <result column="email" property="email" />
+            <result column="address" property="address" />
+        </association>
+    </resultMap>
+
+    <!-- 1对1关联查询SQL -->
+    <select id="selectUserWithInfoById" resultMap="UserWithInfoMap">
+        SELECT u.*,
+               ui.id AS info_id,
+               ui.user_id AS info_user_id,
+               ui.phone,
+               ui.email,
+               ui.address
+        FROM user u
+        LEFT JOIN user_info ui ON u.id = ui.user_id
+        WHERE u.id = #{id}
+    </select>
+
+    <!-- 1对多 resultMap：用户 + 订单列表 -->
+    <resultMap id="UserWithOrdersMap" type="com.example.mybatisplusdemo.model.domain.User">
+        <id column="id" property="id" />
+        <result column="login_name" property="loginName" />
+        <result column="password" property="password" />
+        <result column="last_login_time" property="lastLoginTime" />
+        <result column="remark" property="remark" />
+        <result column="is_deleted" property="deleted" />
+        <result column="gmt_created" property="gmtCreated" />
+        <result column="gmt_modified" property="gmtModified" />
+        <!-- 1对多关联 collection -->
+        <collection property="orderList" ofType="com.example.mybatisplusdemo.model.domain.Orders">
+            <id column="order_id" property="id" />
+            <result column="order_user_id" property="userId" />
+            <result column="order_no" property="orderNo" />
+            <result column="amount" property="amount" />
+            <result column="order_status" property="status" />
+        </collection>
+    </resultMap>
+
+    <!-- 1对多关联查询SQL -->
+    <select id="selectUserWithOrdersById" resultMap="UserWithOrdersMap">
+        SELECT u.*,
+               o.id AS order_id,
+               o.user_id AS order_user_id,
+               o.order_no,
+               o.amount,
+               o.status AS order_status
+        FROM user u
+        LEFT JOIN orders o ON u.id = o.user_id
+        WHERE u.id = #{id}
+    </select>
+
+</mapper>
