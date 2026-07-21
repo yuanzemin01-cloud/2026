@@ -109,5 +109,14 @@ public class JsonResponse<R> implements Serializable {
     public Map<String, Object> getOtherData() {
         return this.otherData;
     }
+
+
+    public static <R> JsonResponse<R> success() {
+        JsonResponse<R> response = new JsonResponse();
+        response.status = true;
+        response.code = 0;
+        response.message = "操作成功";
+        return response;
+    }
 }
 
