@@ -23,3 +23,6 @@ export const updateHotelService = (data) =>
 // 删除酒店
 export const deleteHotelService = (id) => 
   request.delete('/api/hotel/' + id)
+
+ // 酒店列表搜索（提供给预订页面搜索框使用）
+ export const getHotelListService = (params) => request.get('/api/hotel/list', { params })

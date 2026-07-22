@@ -1,5 +1,6 @@
 package com.example.mybatisplusdemo.model.domain;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
@@ -24,4 +25,8 @@ public class Hotel {
     private LocalDateTime createTime;
     private LocalDateTime updateTime;
     private Integer isDeleted;
+    @TableField("longitude")
+    private BigDecimal longitude;
+    @TableField("latitude")
+    private BigDecimal latitude;
 }

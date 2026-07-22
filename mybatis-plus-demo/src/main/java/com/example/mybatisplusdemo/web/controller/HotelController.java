@@ -26,11 +26,28 @@ public class HotelController {
         return JsonResponse.success(page);
     }
 
-    // 酒店详情（含房型列表 - 先返回酒店信息，房型接口后续再联调）
+    // 酒店详情
     @GetMapping("/{hotelId}")
     public JsonResponse<Hotel> detail(@PathVariable Long hotelId) {
         Hotel hotel = hotelService.getById(hotelId);
-
         return JsonResponse.success(hotel);
+    }
+
+    // 新增酒店
+    @PostMapping
+    public JsonResponse<Boolean> add(@RequestBody Hotel hotel) {
+        return JsonResponse.success(hotelService.save(hotel));
+    }
+
+    // 修改酒店
+    @PutMapping
+    public JsonResponse<Boolean> update(@RequestBody Hotel hotel) {
+        return JsonResponse.success(hotelService.updateById(hotel));
+    }
+
+    // 删除酒店
+    @DeleteMapping("/{hotelId}")
+    public JsonResponse<Boolean> delete(@PathVariable Long hotelId) {
+        return JsonResponse.success(hotelService.removeById(hotelId));
     }
 }

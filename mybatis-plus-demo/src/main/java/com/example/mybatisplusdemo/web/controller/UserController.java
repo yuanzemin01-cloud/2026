@@ -2,6 +2,8 @@ package com.example.mybatisplusdemo.web.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.example.mybatisplusdemo.common.utls.SessionUtils;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -140,6 +142,7 @@ public class UserController {
         if (user == null) {
             return JsonResponse.failure("用户名或密码错误");
         }
+        SessionUtils.saveCurrentUserInfo(user);
         return JsonResponse.success(user);
     }
 

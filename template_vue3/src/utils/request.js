@@ -2,8 +2,10 @@ import axios from "axios";
 import {ElMessage} from "element-plus";
 import router from "@/router";
 //{baseURL: '/api'}
-const instance = axios.create();
-
+const instance = axios.create({
+  baseURL: '',
+  withCredentials: true
+});
 
 // axios 请求拦截
 instance.interceptors.request.use(
