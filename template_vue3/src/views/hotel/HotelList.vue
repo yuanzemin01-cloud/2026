@@ -2,7 +2,7 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { getHotelPageService, deleteHotelService } from '@/api/hotel'
+import { getHotelListService, deleteHotelService } from '@/api/hotel'
 
 const router = useRouter()
 const tableData = ref([])
@@ -10,16 +10,32 @@ const total = ref(0)
 const pageNum = ref(1)
 const pageSize = ref(10)
 const loading = ref(false)
+const keyword = ref('')
 
 const loadData = async () => {
   loading.value = true
   try {
-    const res = await getHotelPageService(pageNum.value, pageSize.value)
-    tableData.value = res.data.records
-    total.value = res.data.total
+    const res = await getHotelListService({
+      pageNum: pageNum.value,
+      pageSize: pageSize.value,
+      keyword: keyword.value
+    })
+    tableData.value = res.data.records || []
+    total.value = res.data.total || 0
   } finally {
     loading.value = false
   }
+}
+
+const handleSearch = () => {
+  pageNum.value = 1
+  loadData()
+}
+
+const handleReset = () => {
+  keyword.value = ''
+  pageNum.value = 1
+  loadData()
 }
 
 const handleViewRooms = (row) => {
@@ -59,6 +75,20 @@ onMounted(() => {
         <span>酒店列表</span>
       </div>
     </template>
+
+    <div class="search-bar">
+      <el-input
+        v-model="keyword"
+        placeholder="请输入酒店名称/地址关键词"
+        clearable
+        class="search-input"
+        @keyup.enter="handleSearch"
+        @clear="handleReset"
+      />
+      <el-button type="primary" @click="handleSearch">搜索</el-button>
+      <el-button @click="handleReset">重置</el-button>
+    </div>
+
     <el-table :data="tableData" v-loading="loading" border stripe>
       <el-table-column prop="id" label="ID" width="80" />
       <el-table-column prop="name" label="酒店名称" />
@@ -76,6 +106,7 @@ onMounted(() => {
         </template>
       </el-table-column>
     </el-table>
+
     <el-pagination
       class="pagination"
       background
@@ -93,10 +124,29 @@ onMounted(() => {
 <style scoped lang="scss">
 .page-container {
   margin: 20px;
-  .pagination {
-    margin-top: 20px;
-    justify-content: flex-end;
-    display: flex;
-  }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.search-input {
+  width: 320px;
+}
+
+.pagination {
+  margin-top: 20px;
+  justify-content: flex-end;
+  display: flex;
 }
 </style>

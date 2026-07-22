@@ -16,11 +16,19 @@ public class HotelServiceImpl extends ServiceImpl<HotelMapper, Hotel> implements
     public IPage<Hotel> pageHotels(int pageNum, int pageSize, String city, Integer starLevel, String keyword) {
         Page<Hotel> page = new Page<>(pageNum, pageSize);
         LambdaQueryWrapper<Hotel> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(city != null && !city.isEmpty(), Hotel::getCity, city)
+
+        wrapper.eq(city != null && !city.trim().isEmpty(), Hotel::getCity, city)
                 .eq(starLevel != null, Hotel::getStarLevel, starLevel)
-                .like(keyword != null && !keyword.isEmpty(), Hotel::getName, keyword)
+                .and(keyword != null && !keyword.trim().isEmpty(), w -> w
+                        .like(Hotel::getName, keyword)
+                        .or()
+                        .like(Hotel::getAddress, keyword)
+                        .or()
+                        .like(Hotel::getCity, keyword)
+                )
                 .eq(Hotel::getStatus, 1)
                 .orderByDesc(Hotel::getScore);
+
         return this.page(page, wrapper);
     }
 }
