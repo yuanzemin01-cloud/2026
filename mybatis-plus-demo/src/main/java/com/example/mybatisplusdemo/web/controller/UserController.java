@@ -3,6 +3,7 @@ package com.example.mybatisplusdemo.web.controller;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.example.mybatisplusdemo.common.utls.SessionUtils;
+import com.example.mybatisplusdemo.model.domain.User;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.slf4j.Logger;
@@ -11,8 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import com.example.mybatisplusdemo.common.JsonResponse;
 import com.example.mybatisplusdemo.service.IUserService;
-import com.example.mybatisplusdemo.model.domain.User;
-
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 
 
@@ -137,14 +137,17 @@ public class UserController {
      * 登录（POST请求）
      */
     @PostMapping("/login")
-    public JsonResponse<User> login(@RequestParam String loginName, @RequestParam String password) {
+    public JsonResponse<User> login(
+            @RequestParam String loginName,
+            @RequestParam String password,
+            HttpServletRequest request) {
         User user = userService.login(loginName, password);
         if (user == null) {
             return JsonResponse.failure("用户名或密码错误");
         }
-        SessionUtils.saveCurrentUserInfo(user);
+        // ✅ 关键：登录成功后写入 Session
+        request.getSession().setAttribute("sessionUser", user);
         return JsonResponse.success(user);
     }
-
 }
 

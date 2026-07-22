@@ -12,6 +12,7 @@ const form = ref({
 })
 const loading = ref(false)
 
+// 修改后（只改了 try 里面的 3 行）
 const handleLogin = async () => {
   if (!form.value.loginName || !form.value.password) {
     ElMessage.warning('请输入用户名和密码')
@@ -19,7 +20,8 @@ const handleLogin = async () => {
   }
   loading.value = true
   try {
-    await loginService(form.value.loginName, form.value.password)
+    const res = await loginService(form.value.loginName, form.value.password)  // 接收返回值
+    localStorage.setItem('userInfo', JSON.stringify(res.data))                 // 存入 localStorage
     ElMessage.success('登录成功')
     router.push('/user/list')
   } catch (e) {
